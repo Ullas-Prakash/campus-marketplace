@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}My Listings – Campus Marketplace{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">
+    <i class="bi bi-person-lines-fill me-2 text-primary"></i>My Listings
+  </h3>
+  <a href="{% url 'add_product' %}" class="btn btn-success">
+    <i class="bi bi-plus-circle me-1"></i>Add New
+  </a>
+</div>
+
+{% if products %}
+  <!-- Stats row -->
+  <div class="row g-3 mb-4">
+    <div class="col-auto">
+      <div class="border rounded-3 px-4 py-2 text-center bg-white shadow-sm">
+        <div class="fw-bold fs-4">{{ products.count }}</div>
+        <small class="text-muted">Total Listed</small>
+      </div>
+    </div>
+    <div class="col-auto">
+      <div class="border rounded-3 px-4 py-2 text-center bg-white shadow-sm">
+        <div class="fw-bold fs-4 text-success">{{ products|length }}</div>
+        <small class="text-muted">Active</small>
+      </div>
+    </div>
+    <div class="col-auto">
+      <div class="border rounded-3 px-4 py-2 text-center bg-white shadow-sm">
+        <div class="fw-bold fs-4 text-danger">
+          {% with sold_count=0 %}
+            {% for p in products %}{% if p.is_sold %}{% with sold_count=sold_count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+          {% endwith %}
+          {{ products|dictsort:"is_sold"|last }}
+        </div>
+        <small class="text-muted">Sold</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+    {% for product in products %}
+      <div class="col">
+        <div class="card product-card h-100 shadow-sm {% if product.is_sold %}sold-card{% endif %}">
+
+          <a href="{% url 'product_detail' product.pk %}" class="position-relative d-block">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}"
+                   {% if product.is_sold %}style="filter:grayscale(60%);"{% endif %} />
+            {% else %}
+              <div class="no-image"><i class="bi bi-image"></i></div>
+            {% endif %}
+            {% if product.is_sold %}
+              <span class="position-absolute top-0 start-0 m-2 badge bg-danger">
+                <i class="bi bi-check-circle me-1"></i>SOLD
+              </span>
+            {% endif %}
+          </a>
+
+          <div class="card-body">
+            <span class="badge bg-secondary badge-category mb-1">{{ product.get_category_display }}</span>
+            <h6 class="card-title">{{ product.title }}</h6>
+            {% if product.is_sold %}
+              <span class="text-danger fw-semibold">Sold</span>
+            {% else %}
+              <p class="price-tag mb-0">₹{{ product.price }}</p>
+            {% endif %}
+            <small class="text-muted d-block mt-1">
+              <i class="bi bi-building me-1"></i>{{ product.get_department_display }}
+            </small>
+          </div>
+
+          <div class="card-footer bg-transparent pb-3">
+            <!-- Row 1: View + Edit -->
+            <div class="d-flex gap-2 mb-2">
+              <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-dark flex-fill">
+                <i class="bi bi-eye"></i> View
+              </a>
+              {% if not product.is_sold %}
+                <a href="{% url 'edit_product' product.pk %}" class="btn btn-sm btn-outline-primary flex-fill">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+              {% endif %}
+            </div>
+            <!-- Row 2: Sold toggle + Delete -->
+            <div class="d-flex gap-2">
+              <form method="POST" action="{% url 'mark_sold' product.pk %}" class="flex-fill">
+                {% csrf_token %}
+                {% if product.is_sold %}
+                  <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Relist
+                  </button>
+                {% else %}
+                  <button type="submit" class="btn btn-sm btn-danger w-100">
+                    <i class="bi bi-check-circle me-1"></i>Mark Sold
+                  </button>
+                {% endif %}
+              </form>
+              <a href="{% url 'delete_product' product.pk %}" class="btn btn-sm btn-outline-danger flex-fill">
+                <i class="bi bi-trash"></i> Delete
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-box-seam display-1 text-muted"></i>
+    <h5 class="mt-3 text-muted">You haven't listed anything yet.</h5>
+    <a href="{% url 'add_product' %}" class="btn btn-success mt-3">List Your First Product</a>
+  </div>
+{% endif %}
+
+{% endblock %}

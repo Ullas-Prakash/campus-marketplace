@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Product – Campus Marketplace{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-body p-4">
+        <h3 class="fw-bold mb-1">{{ action }} Product</h3>
+        <p class="text-muted mb-4">Fill in the details below to list your item on the marketplace.</p>
+
+        <form method="POST" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <!-- ── Product Details ── -->
+          <h6 class="text-uppercase text-muted fw-semibold mb-3" style="font-size:0.75rem; letter-spacing:1px;">
+            <i class="bi bi-box-seam me-1"></i>Product Details
+          </h6>
+
+          {% for field in form %}
+            {% if field.name in 'title,description,price,image,category' %}
+              <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                  {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="text-danger small mt-1">
+                    {% for error in field.errors %}{{ error }}{% endfor %}
+                  </div>
+                {% endif %}
+                {% if field.help_text %}
+                  <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          <hr class="my-4" />
+
+          <!-- ── Seller Contact Info ── -->
+          <h6 class="text-uppercase text-muted fw-semibold mb-3" style="font-size:0.75rem; letter-spacing:1px;">
+            <i class="bi bi-person-lines-fill me-1"></i>Your Contact Information
+          </h6>
+          <p class="text-muted small mb-3">
+            This information will be shown to logged-in buyers so they can reach you on campus.
+          </p>
+
+          {% for field in form %}
+            {% if field.name in 'contact,department' %}
+              <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                  {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="text-danger small mt-1">
+                    {% for error in field.errors %}{{ error }}{% endfor %}
+                  </div>
+                {% endif %}
+                {% if field.help_text %}
+                  <div class="form-text">{{ field.help_text }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success px-4">
+              <i class="bi bi-check-circle me-1"></i>{{ action }} Product
+            </button>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

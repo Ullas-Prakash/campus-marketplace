@@ -1,0 +1,14 @@
+/* Campus Marketplace – extra styles (Bootstrap handles most of the heavy lifting) */
+
+/* Smooth page transitions */
+main { animation: fadeIn 0.25s ease-in; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Make form controls a bit taller for comfort */
+.form-control, .form-select { padding: 0.55rem 0.85rem; }
+
+/* Price tag colour */
+.price-tag { color: #198754; }
+
+/* Navbar active link */
+.navbar .nav-link.active { color: #fff !important; font-weight: 600; }
